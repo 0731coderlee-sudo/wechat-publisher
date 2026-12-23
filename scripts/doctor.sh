@@ -29,8 +29,10 @@ check "node exists" command -v node
 check "wenyan or npx exists" wechat_resolve_cli
 
 wechat_load_credentials
-if wechat_have_credentials; then
+if wechat_have_env_credentials; then
     echo "ok  credentials loaded"
+elif wechat_have_wenyan_credentials; then
+    echo "ok  credentials available in wenyan credential store"
 else
     echo "warn credentials missing (needed only for publish)"
 fi

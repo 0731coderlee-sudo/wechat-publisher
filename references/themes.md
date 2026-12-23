@@ -6,6 +6,13 @@
 ./scripts/publish.sh article.md lapis solarized-light
 ```
 
+账号已经固定排版时，不要改默认值去迁就单篇文章，改传参数：
+
+```bash
+./scripts/publish.sh article.md --theme my-theme --highlight github-dark --no-mac-style
+./scripts/publish.sh article.md --css ./theme.css --highlight github-dark --no-mac-style
+```
+
 wenyan-cli 支持多种内置主题，也支持自定义主题。
 
 ## 内置主题
@@ -50,13 +57,14 @@ wenyan theme -l
 
 ### 临时使用
 ```bash
-wenyan publish -f article.md -c /path/to/theme.css
+./scripts/publish.sh article.md --css ./theme.css
+wenyan publish -f article.md -c ./theme.css
 ```
 
 ### 永久安装
 ```bash
 # 从本地文件
-wenyan theme --add --name my-theme --path /path/to/theme.css
+wenyan theme --add --name my-theme --path ./theme.css
 
 # 从网络
 wenyan theme --add --name my-theme --path https://example.com/theme.css
@@ -64,6 +72,7 @@ wenyan theme --add --name my-theme --path https://example.com/theme.css
 
 ### 使用已安装主题
 ```bash
+./scripts/publish.sh article.md --theme my-theme
 wenyan publish -f article.md -t my-theme
 ```
 
@@ -78,48 +87,47 @@ wenyan theme --rm my-theme
 
 1. **查看现有主题源码：** https://github.com/caol64/wenyan-core/tree/main/src/assets/themes
 2. **CSS 变量参考：** wenyan 使用 CSS 变量定制样式
-3. **测试主题：** 使用 `wenyan render` 命令仅渲染不发布
+3. **测试主题：** 使用 `--render` 仅渲染不发布
 
 **示例：**
 ```bash
-# 渲染测试（不发布）
-wenyan render -f article.md -t my-theme -h github
+./scripts/publish.sh --render article.md --theme my-theme --highlight github
 ```
 
 ## 推荐组合
 
 ### 技术文章
 ```bash
-wenyan publish -f article.md -t lapis -h solarized-light
+./scripts/publish.sh article.md --theme lapis --highlight solarized-light
 ```
 
-### 深色风格
+### 深色代码块
 ```bash
-wenyan publish -f article.md -t phycat -h dracula
+./scripts/publish.sh article.md --theme default --highlight github-dark --no-mac-style
 ```
 
 ### 简洁风格
 ```bash
-wenyan publish -f article.md -t default -h github
+./scripts/publish.sh article.md --theme default --highlight github
 ```
 
 ## 更多选项
 
 ### 关闭 Mac 风格代码块
 ```bash
-wenyan publish -f article.md -t lapis --no-mac-style
+./scripts/publish.sh article.md --theme lapis --no-mac-style
 ```
 
 ### 关闭链接转脚注
 ```bash
-wenyan publish -f article.md -t lapis --no-footnote
+./scripts/publish.sh article.md --theme lapis --no-footnote
 ```
 
 ### 组合所有选项
 ```bash
-wenyan publish -f article.md \
-  -t lapis \
-  -h solarized-light \
+./scripts/publish.sh article.md \
+  --theme lapis \
+  --highlight solarized-light \
   --no-mac-style \
   --no-footnote
 ```

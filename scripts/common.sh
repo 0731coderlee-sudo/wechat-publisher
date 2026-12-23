@@ -55,6 +55,40 @@ wechat_load_tools_md() {
     fi
 }
 
+wechat_wenyan_config_dir() {
+    if [ -n "${WECHAT_WENYAN_CONFIG_DIR:-}" ]; then
+        printf '%s\n' "$WECHAT_WENYAN_CONFIG_DIR"
+        return 0
+    fi
+    if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+        printf '%s\n' "$XDG_CONFIG_HOME/wenyan-md"
+        return 0
+    fi
+    if [ -n "${APPDATA:-}" ]; then
+        printf '%s\n' "$APPDATA/wenyan-md"
+        return 0
+    fi
+    printf '%s\n' "$HOME/.config/wenyan-md"
+}
+
+wechat_wenyan_credential_file() {
+    printf '%s\n' "$(wechat_wenyan_config_dir)/credential.json"
+}
+
+wechat_have_wenyan_credentials() {
+    local file
+    file="$(wechat_wenyan_credential_file)"
+    [ -f "$file" ] || return 1
+    command -v node >/dev/null 2>&1 || return 1
+    node -e '
+        const fs = require("fs");
+        const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        const wechat = data && data.wechat ? data.wechat : {};
+        const ok = Object.entries(wechat).some(([id, item]) => id && item && item.appSecret);
+        process.exit(ok ? 0 : 1);
+    ' "$file" >/dev/null 2>&1
+}
+
 wechat_load_credentials() {
     local root
     root="$(wechat_skill_root)"
@@ -70,8 +104,13 @@ wechat_load_credentials() {
     wechat_load_tools_md "$HOME/.openclaw/workspace/TOOLS.md" || true
 }
 
-wechat_have_credentials() {
+wechat_have_env_credentials() {
     [ -n "${WECHAT_APP_ID:-}" ] && [ -n "${WECHAT_APP_SECRET:-}" ]
+}
+
+wechat_have_credentials() {
+    wechat_have_env_credentials && return 0
+    wechat_have_wenyan_credentials
 }
 
 wechat_resolve_cli() {

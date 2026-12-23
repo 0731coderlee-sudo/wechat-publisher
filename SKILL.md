@@ -1,321 +1,131 @@
 ---
 name: wechat-publisher
-description: "一键发布 Markdown 到微信公众号草稿箱。基于 wenyan-cli，支持多主题、代码高亮、图片自动上传。"
+description: Publish a Markdown article to a WeChat Official Account draft box. Use when the user asks to publish, upload, or push Markdown to WeChat, 微信公众号, 公众号, or 草稿箱.
+license: MIT
+compatibility: Requires bash, Node.js, network access to api.weixin.qq.com, and WeChat Official Account credentials. Works with any agent that can read SKILL.md and run shell commands.
+version: 1.1.0
+author: 0731coderlee-sudo
 metadata:
-  {
-    "openclaw":
-      {
-        "emoji": "📱",
-      },
-  }
+  author: 0731coderlee-sudo
+  version: "1.1.0"
+  hermes:
+    tags: [WeChat, Markdown, Publishing]
+    category: productivity
+    requires_toolsets: [terminal]
+  openclaw:
+    emoji: "📱"
+    homepage: https://github.com/0731coderlee-sudo/wechat-publisher
+    primaryEnv: WECHAT_APP_ID
+    envVars:
+      - name: WECHAT_APP_ID
+        required: true
+        description: WeChat Official Account AppID
+      - name: WECHAT_APP_SECRET
+        required: true
+        description: WeChat Official Account AppSecret
+    install:
+      - kind: node
+        package: "@wenyan-md/cli"
+        bins: [wenyan]
+required_environment_variables:
+  - name: WECHAT_APP_ID
+    prompt: WeChat Official Account AppID
+    help: https://mp.weixin.qq.com/
+    required_for: Publishing to the WeChat draft box
+  - name: WECHAT_APP_SECRET
+    prompt: WeChat Official Account AppSecret
+    help: https://mp.weixin.qq.com/
+    required_for: Publishing to the WeChat draft box
 ---
 
 # wechat-publisher
 
-**一键发布 Markdown 文章到微信公众号草稿箱**
+把 Markdown 发布到微信公众号草稿箱。底层调用 [wenyan-cli](https://github.com/caol64/wenyan-cli)。任意能读 `SKILL.md` 并执行 shell 的 Agent 都可以用，包括 Hermes、Claude、ChatGPT、Cursor、OpenClaw。
 
-基于 [wenyan-cli](https://github.com/caol64/wenyan-cli) 封装的 OpenClaw skill。
+## When to Use
 
-## 功能
+- 用户要把一篇 Markdown 发到微信公众号或草稿箱
+- 用户给出 `.md` 路径，要求排版、上传图片并推送
 
-- ✅ Markdown 自动转换为微信公众号格式
-- ✅ 自动上传图片到微信图床
-- ✅ 一键推送到草稿箱
-- ✅ 多主题支持（代码高亮、Mac 风格代码块）
-- ✅ 支持本地和网络图片
+不要用于：直接群发、改已发布文章、非微信平台发布。
 
-## 快速开始
+## Prerequisites
 
-### 1. 安装 wenyan-cli
+1. Node.js 可用。`wenyan` 不在 PATH 时，脚本会走 `npx --yes @wenyan-md/cli`。
+2. 发布需要凭证，按这个顺序读取：
+   - 环境变量 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`
+   - `WECHAT_ENV_FILE` 指向的 `.env`
+   - skill 根目录或当前目录的 `.env`
+   - `~/.wechat-publisher.env`
+   - `WECHAT_TOOLS_MD`、skill 根目录或当前目录的 `TOOLS.md`
+   - OpenClaw 兼容路径 `~/.openclaw/workspace/TOOLS.md`
+3. 公众号后台已把当前机器公网 IP 加进白名单。
+4. Markdown 顶部有 frontmatter，且包含 `title`。`cover` 建议提供，可用 `assets/default-cover.jpg`。
 
-**wenyan-cli 需要全局安装：**
+凭证示例：
 
 ```bash
-npm install -g @wenyan-md/cli
+export WECHAT_APP_ID=your_app_id
+export WECHAT_APP_SECRET=your_app_secret
 ```
 
-**验证安装：**
+## How to Run
+
+在 skill 根目录执行。路径一律相对 skill 根目录，不要写死本机绝对路径。
+
 ```bash
-wenyan --help
+./scripts/doctor.sh
+./scripts/publish.sh --render example.md
+./scripts/publish.sh example.md
+./scripts/publish.sh article.md lapis solarized-light
 ```
 
-> **注意：** publish.sh 脚本会自动检测并安装 wenyan-cli（如果未安装）
+`--render` 只出 HTML，不需要公众号凭证。
 
-### 2. 配置 API 凭证
+## Quick Reference
 
-API 凭证已保存在 `/Users/leebot/.openclaw/workspace/TOOLS.md`
+| 动作 | 命令 |
+| --- | --- |
+| 环境检查 | `./scripts/doctor.sh` |
+| 本地预览 | `./scripts/publish.sh --render article.md` |
+| 发布草稿 | `./scripts/publish.sh article.md` |
+| 指定主题 | `./scripts/publish.sh article.md lapis solarized-light` |
+| 加载凭证 | `source ./scripts/setup.sh` |
 
-确保环境变量已设置：
-```bash
-export WECHAT_APP_ID=your_wechat_app_id
-export WECHAT_APP_SECRET=your_wechat_app_secret
-```
+默认主题 `lapis`，默认高亮 `solarized-light`。更多主题见 [references/themes.md](references/themes.md)。
 
-**重要：** 确保你的 IP 已添加到微信公众号后台的白名单！
+## Procedure
 
-配置方法：https://yuzhi.tech/docs/wenyan/upload
+1. 确认目标 Markdown 路径。没有文件就先向用户要路径或正文。
+2. 检查 frontmatter。缺 `title` 就补上；缺 `cover` 时优先写入 `assets/default-cover.jpg` 或用户给的封面。
+3. 运行 `./scripts/doctor.sh`。缺 Node 或 CLI 时先安装依赖。
+4. 用户只要看排版时，运行 `./scripts/publish.sh --render <file>`。
+5. 用户要发布时，确认凭证已加载，再运行 `./scripts/publish.sh <file> [theme] [highlight]`。
+6. 成功后告诉用户文章在草稿箱，需要到 https://mp.weixin.qq.com/ 审核发布。
 
-### 3. 准备 Markdown 文件
-
-文件顶部**必须**包含完整的 frontmatter（wenyan 强制要求）：
+文章模板：
 
 ```markdown
 ---
-title: 文章标题（必填！）
-cover: https://example.com/cover.jpg  # 封面图（必填！）
----
-
-# 正文开始
-
-你的内容...
-```
-
-**⚠️ 关键发现（实测）：**
-- `title` 和 `cover` **都是必填字段**！
-- 缺少任何一个都会报错："未能找到文章封面"
-- 虽然文档说"正文有图可省略cover"，但实际测试必须提供 cover
-- 所有图片（本地/网络）都会自动上传到微信图床
-
-**推荐封面图来源：**
-```markdown
-# 方案1: 相对路径（推荐，便于分享）
+title: 文章标题
 cover: ./assets/default-cover.jpg
-
-# 方案2: 绝对路径
-cover: /Users/bruce/photos/cover.jpg
-
-# 方案3: 网络图片
-cover: https://your-cdn.com/image.jpg
-```
-
-**💡 提示：** 使用相对路径时，从 Markdown 文件所在目录开始计算。
-
-### 4. 发布文章
-
-**方式 1: 使用 publish.sh 脚本**
-```bash
-cd /Users/leebot/.openclaw/workspace/wechat-publisher
-./scripts/publish.sh /path/to/article.md
-```
-
-**方式 2: 直接使用 wenyan-cli**
-```bash
-wenyan publish -f article.md -t lapis -h solarized-light
-```
-
-**方式 3: 在 OpenClaw 中使用**
-```
-"帮我发布这篇文章到微信公众号" + 附带 Markdown 文件路径
-```
-
-## 主题选项
-
-wenyan-cli 支持多种主题：
-
-**内置主题：**
-- `default` - 默认主题
-- `lapis` - 青金石（推荐）
-- `phycat` - 物理猫
-- 更多主题见：https://github.com/caol64/wenyan-core/tree/main/src/assets/themes
-
-**代码高亮主题：**
-- `atom-one-dark` / `atom-one-light`
-- `dracula`
-- `github-dark` / `github`
-- `monokai`
-- `solarized-dark` / `solarized-light` (推荐)
-- `xcode`
-
-**使用示例：**
-```bash
-# 使用 lapis 主题 + solarized-light 代码高亮
-wenyan publish -f article.md -t lapis -h solarized-light
-
-# 使用 phycat 主题 + GitHub 代码高亮
-wenyan publish -f article.md -t phycat -h github
-
-# 关闭 Mac 风格代码块
-wenyan publish -f article.md -t lapis --no-mac-style
-
-# 关闭链接转脚注
-wenyan publish -f article.md -t lapis --no-footnote
-```
-
-## 自定义主题
-
-### 临时使用自定义主题
-```bash
-wenyan publish -f article.md -c /path/to/custom-theme.css
-```
-
-### 安装自定义主题（永久）
-```bash
-# 从本地文件安装
-wenyan theme --add --name my-theme --path /path/to/theme.css
-
-# 从网络安装
-wenyan theme --add --name my-theme --path https://example.com/theme.css
-
-# 使用已安装的主题
-wenyan publish -f article.md -t my-theme
-
-# 删除主题
-wenyan theme --rm my-theme
-```
-
-### 列出所有主题
-```bash
-wenyan theme -l
-```
-
-## 工作流程
-
-1. **准备内容** - 用 Markdown 写作
-2. **运行脚本** - 一键发布到草稿箱
-3. **审核发布** - 到公众号后台审核并发布
-
-## Markdown 格式要求
-
-### 必需的 Frontmatter
-
-**⚠️ 关键（实测结果）：wenyan-cli 强制要求完整的 frontmatter！**
-
-```markdown
----
-title: 文章标题（必填！）
-cover: 封面图片URL或路径（必填！）
----
-```
-
-**示例 1：相对路径（推荐）**
-```markdown
----
-title: 我的技术文章
-cover: ./assets/cover.jpg
 ---
 
-# 正文...
+# 正文
 ```
 
-**示例 2：绝对路径**
-```markdown
----
-title: 我的技术文章
-cover: /Users/bruce/photos/cover.jpg
----
+相对路径的封面从 Markdown 文件所在目录计算。示例见 [example.md](example.md)。
 
-# 正文...
-```
+## Pitfalls
 
-**示例 3：网络图片**
-```markdown
----
-title: 我的技术文章
-cover: https://example.com/cover.jpg
----
+- 当前 `wenyan publish` 缺 `title` 会报 `未能找到文章标题`。
+- 发布成功只表示进入草稿箱，不会自动群发。
+- `invalid appid`、IP 白名单、凭证错误见 [references/troubleshooting.md](references/troubleshooting.md)。
+- 不要把 AppSecret 写进文章、日志或回复。
+- 不要假设某个 Agent 的专属目录；先定位本 skill 的根目录再执行脚本。
 
-# 正文...
-```
+## Verification
 
-**❌ 错误示例（会报错）：**
-
-```markdown
-# 只有 title，没有 cover
----
-title: 我的文章
----
-
-错误信息：未能找到文章封面
-```
-
-```markdown
-# 完全没有 frontmatter
-# 我的文章
-
-错误信息：未能找到文章封面
-```
-
-**💡 重要发现：**
-- 虽然 wenyan 官方文档说"正文有图片可省略cover"
-- 但**实际测试必须提供 cover**，否则报错
-- title 和 cover **缺一不可**
-
-### 图片支持
-- ✅ 本地路径：`![](./images/photo.jpg)`
-- ✅ 绝对路径：`![](/Users/bruce/photo.jpg)`
-- ✅ 网络图片：`![](https://example.com/photo.jpg)`
-
-所有图片会自动上传到微信图床！
-
-### 代码块
-````markdown
-```python
-def hello():
-    print("Hello, WeChat!")
-```
-````
-
-会自动添加代码高亮和 Mac 风格装饰。
-
-## 故障排查
-
-### 1. 上传失败：IP 不在白名单
-
-**错误信息：** `ip not in whitelist`
-
-**解决方法：**
-1. 获取你的公网 IP：`curl ifconfig.me`
-2. 登录微信公众号后台：https://mp.weixin.qq.com/
-3. 开发 → 基本配置 → IP 白名单 → 添加你的 IP
-
-### 2. wenyan-cli 未安装
-
-**错误信息：** `wenyan: command not found`
-
-**解决方法：**
-```bash
-npm install -g @wenyan-md/cli
-```
-
-### 3. 环境变量未设置
-
-**错误信息：** `WECHAT_APP_ID is required`
-
-**解决方法：**
-```bash
-export WECHAT_APP_ID=your_wechat_app_id
-export WECHAT_APP_SECRET=your_wechat_app_secret
-```
-
-或在 `~/.zshrc` / `~/.bashrc` 中永久添加。
-
-### 4. Frontmatter 缺失
-
-**错误信息：** `title is required in frontmatter`
-
-**解决方法：** 在 Markdown 文件顶部添加：
-```markdown
----
-title: 你的文章标题
----
-```
-
-## 参考资料
-
-- wenyan-cli GitHub: https://github.com/caol64/wenyan-cli
-- wenyan 官网: https://wenyan.yuzhi.tech
-- 微信公众号 API 文档: https://developers.weixin.qq.com/doc/offiaccount/
-- IP 白名单配置: https://yuzhi.tech/docs/wenyan/upload
-
-## 更新日志
-
-### 2026-02-05 - v1.0.0
-- ✅ 初始版本
-- ✅ 基于 wenyan-cli 封装
-- ✅ 支持一键发布到草稿箱
-- ✅ 多主题支持
-- ✅ 自动图片上传
-
-## License
-
-Apache License 2.0 (继承自 wenyan-cli)
+- `./scripts/doctor.sh` 输出 `doctor passed`
+- `--render` 生成含正文的 HTML
+- 真正发布后，命令成功退出，并提示草稿箱地址

@@ -1,35 +1,25 @@
 # wechat-publisher
 
-Markdown → 微信公众号草稿箱。OpenClaw skill，底层是 [wenyan-cli](https://github.com/caol64/wenyan-cli)。
+Markdown → 微信公众号草稿箱。通用 Agent Skill，底层是 [wenyan-cli](https://github.com/caol64/wenyan-cli)。
+
+任意能读 `SKILL.md` 并执行 shell 的 Agent 都能用，包括 Hermes、Claude、ChatGPT、Cursor、OpenClaw。
 
 ```bash
-npm i -g @wenyan-md/cli
 export WECHAT_APP_ID=...
 export WECHAT_APP_SECRET=...
+./scripts/doctor.sh
+./scripts/publish.sh --render example.md
 ./scripts/publish.sh example.md
-./scripts/publish.sh article.md lapis solarized-light
 ```
 
-公众号后台需要把运行机器的 IP 加进白名单。未设置环境变量时，`publish.sh` 会读 `~/.openclaw/workspace/TOOLS.md`，也可以 `source ./scripts/setup.sh`。
-
-文章顶部需要：
-
-```yaml
----
-title: 标题
-cover: ./assets/default-cover.jpg
----
-```
-
-默认主题 `lapis`，代码高亮 `solarized-light`。主题与排错见 [references/themes.md](references/themes.md)、[references/troubleshooting.md](references/troubleshooting.md)。
+文章顶部需要 `title`，建议同时给 `cover`。安装位置见 [references/install.md](references/install.md)。
 
 ```text
-scripts/                 publish.sh · setup.sh
-references/              themes · troubleshooting
-SKILL.md                 OpenClaw skill
-example.md               示例文章
-assets/default-cover.jpg 1080×864
-wechat-publisher.skill   打包文件
+SKILL.md                 Agent Skills 说明
+AGENTS.md                给 Agent 的入口
+scripts/                 doctor · publish · setup
+references/              install · themes · troubleshooting
+assets/default-cover.jpg 默认封面
 ```
 
 MIT

@@ -31,6 +31,8 @@ export WECHAT_APP_SECRET=your_app_secret
 
 也可以写到 `.env`、`~/.wechat-publisher.env` 或 `TOOLS.md`。OpenClaw 仍可读 `~/.openclaw/workspace/TOOLS.md`。
 
+如果已经执行过 `wenyan credential -s`，脚本会读取文颜本地凭证，不必再导出环境变量。多账号时加 `--app-id`。
+
 ## 3. IP 不在白名单
 
 获取公网 IP：`curl ifconfig.me`  
@@ -52,7 +54,11 @@ npm install -g @wenyan-md/cli
 
 文章在草稿箱，需要登录后台审核发布。
 
-## 7. 调试
+## 7. 自定义主题没有生效
+
+确认传入的是 `--css` 文件路径，或已经 `wenyan theme --add` 过的 `--theme` 名称。账号固定了 `--no-mac-style` 时，发布命令也要带上这个参数。
+
+## 8. 调试
 
 ```bash
 ./scripts/publish.sh --help

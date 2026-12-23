@@ -12,6 +12,13 @@ export WECHAT_APP_SECRET=...
 ./scripts/publish.sh example.md
 ```
 
+已配置 `wenyan credential` 时，可以不导出环境变量。自定义主题：
+
+```bash
+./scripts/publish.sh article.md --css ./theme.css --highlight github-dark --no-mac-style
+./scripts/publish.sh article.md --theme my-theme --highlight github-dark --no-mac-style
+```
+
 文章顶部需要 `title`，建议同时给 `cover`。安装位置见 [references/install.md](references/install.md)。
 
 ```text

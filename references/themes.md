@@ -1,5 +1,11 @@
 # wenyan-cli 主题列表
 
+发布脚本默认主题是 `lapis`，默认高亮是 `solarized-light`：
+
+```bash
+./scripts/publish.sh article.md lapis solarized-light
+```
+
 wenyan-cli 支持多种内置主题，也支持自定义主题。
 
 ## 内置主题

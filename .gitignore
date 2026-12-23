@@ -1,6 +1,9 @@
 # 忽略包含敏感信息的文件
 .env
+.env.*
+!.env.example
 *.local
+TOOLS.md
 
 # 忽略测试文件
 test-*.md
